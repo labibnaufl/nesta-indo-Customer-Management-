@@ -2,35 +2,52 @@
 
 @section('title', 'Tambah Customer')
 
-@section('content')
-<h3 class="mb-3">Tambah Customer</h3>
+@section('breadcrumb')
+<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Dashboard</a>
+<span class="text-zinc-300">/</span>
+<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Customer</a>
+<span class="text-zinc-300">/</span>
+<span class="text-zinc-900 font-medium">Tambah</span>
+@endsection
 
-<div class="card">
-    <div class="card-body">
+@section('content')
+<div class="space-y-6">
+    <div class="flex flex-col gap-2">
+        <h1 class="text-3xl font-bold tracking-tight">Tambah Customer</h1>
+        <p class="text-zinc-500">Lengkapi data customer baru di bawah ini.</p>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 bg-white p-6">
         <div id="formAlert"></div>
-        <form id="createForm" novalidate>
-            <div class="mb-3">
-                <label class="form-label">Nama *</label>
-                <input type="text" name="name" class="form-control" id="field-name">
-                <div class="invalid-feedback" id="error-name"></div>
+        <form id="createForm" novalidate class="space-y-5">
+            <div>
+                <label for="field-name" class="mb-1.5 block text-sm font-medium">Nama *</label>
+                <input type="text" id="field-name" placeholder="Nama lengkap customer"
+                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                <p id="error-name" class="mt-1 hidden text-xs text-red-600"></p>
             </div>
-            <div class="mb-3">
-                <label class="form-label">Email *</label>
-                <input type="email" name="email" class="form-control" id="field-email">
-                <div class="invalid-feedback" id="error-email"></div>
+            <div>
+                <label for="field-email" class="mb-1.5 block text-sm font-medium">Email *</label>
+                <input type="email" id="field-email" placeholder="nama@email.com"
+                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                <p id="error-email" class="mt-1 hidden text-xs text-red-600"></p>
             </div>
-            <div class="mb-3">
-                <label class="form-label">No. HP *</label>
-                <input type="text" name="phone_number" class="form-control" id="field-phone_number">
-                <div class="invalid-feedback" id="error-phone_number"></div>
+            <div>
+                <label for="field-phone_number" class="mb-1.5 block text-sm font-medium">No. HP *</label>
+                <input type="text" id="field-phone_number" placeholder="08xxxxxxxxxx"
+                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                <p id="error-phone_number" class="mt-1 hidden text-xs text-red-600"></p>
             </div>
-            <div class="mb-3">
-                <label class="form-label">Alamat</label>
-                <textarea name="address" class="form-control" id="field-address" rows="3"></textarea>
-                <div class="invalid-feedback" id="error-address"></div>
+            <div>
+                <label for="field-address" class="mb-1.5 block text-sm font-medium">Alamat</label>
+                <textarea id="field-address" rows="3" placeholder="Alamat lengkap (opsional)"
+                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"></textarea>
+                <p id="error-address" class="mt-1 hidden text-xs text-red-600"></p>
             </div>
-            <a href="{{ route('customers.index') }}" class="btn btn-secondary">Kembali</a>
-            <button type="submit" class="btn btn-primary">Simpan</button>
+            <div class="flex justify-end gap-2 pt-1">
+                <a href="{{ route('customers.index') }}" class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100">Kembali</a>
+                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Simpan</button>
+            </div>
         </form>
     </div>
 </div>
@@ -67,13 +84,15 @@ document.getElementById('createForm').addEventListener('submit', async (e) => {
     }
 
     document.getElementById('formAlert').innerHTML =
-        '<div class="alert alert-danger">Gagal menyimpan customer.</div>';
+        '<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Gagal menyimpan customer.</div>';
 });
 
 function clearErrors() {
     ['name', 'email', 'phone_number', 'address'].forEach(f => {
-        document.getElementById('field-' + f).classList.remove('is-invalid');
-        document.getElementById('error-' + f).textContent = '';
+        document.getElementById('field-' + f).classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+        const err = document.getElementById('error-' + f);
+        err.textContent = '';
+        err.classList.add('hidden');
     });
 }
 
@@ -82,8 +101,9 @@ function showErrors(errors) {
         const input = document.getElementById('field-' + field);
         const err = document.getElementById('error-' + field);
         if (input && err) {
-            input.classList.add('is-invalid');
+            input.classList.add('border-red-500', 'ring-1', 'ring-red-500');
             err.textContent = messages[0];
+            err.classList.remove('hidden');
         }
     });
 }

@@ -14,9 +14,17 @@ class CustomerController extends Controller
         $perPage = (int) $request->query('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
 
-        $customers = Customer::orderByDesc('id')->paginate($perPage);
+        $query = Customer::query()->orderByDesc('id');
 
-        return response()->json($customers);
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone_number', 'like', "%{$search}%");
+            });
+        }
+
+        return response()->json($query->paginate($perPage));
     }
 
     public function store(Request $request)

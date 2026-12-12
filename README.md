@@ -1,63 +1,97 @@
 # Customer Management — Studi Kasus Fullstack Developer
 
-Stack: **PHP Laravel 12**, **MySQL 8**, **React 19 + React Router + Tailwind v4 + Lucide** (via Vite, satu repo & satu server).
+Aplikasi admin sederhana untuk mengelola data **Customer**, terdiri dari **REST API**
+(backend) dan **halaman web admin** (frontend) yang mengonsumsi API tersebut.
+Dibuat untuk memenuhi studi kasus: CRUD customer via API + web admin dengan
+tabel pagination, form tambah/edit bervalidasi, dan hapus dengan konfirmasi —
+di mana **web wajib memakai API, bukan query database langsung**.
+
+## Tech Stack
+
+| Lapisan | Teknologi | Versi / Keterangan |
+|---|---|---|
+| Backend | PHP Laravel | 12 (REST API, Eloquent, validasi) |
+| Database | MySQL | 8 (`customer_management`, tabel `customers`) |
+| Frontend | React (SPA dalam repo Laravel) | 19 + React Router 7 |
+| Styling | Tailwind CSS via Vite | v4, font Poppins |
+| Ikon | Lucide | `lucide-react` |
+| Utilitas | tailwind-merge | merge class tanpa konflik |
+| Dev server | `php artisan serve` | satu proses (tanpa deadlock, karena API dipanggil dari browser) |
+
+Layout frontend mengadaptasi halaman admin **Simpul Negeri**
+(shell sidebar inset, breadcrumb, stat cards, tabel/dialog pola shadcn)
+dengan aksen kuning diganti **biru**.
 
 ## Fitur
 
-**Bagian 1 — REST API** (`routes/api.php` → `App\Http\Controllers\Api\CustomerController`):
-- `GET /api/customers` — list + pagination (`?page=`, `?per_page=`, maks 100)
-  + search (`?search=` nama/email/no. HP), filter alamat (`?address=filled|empty`),
-  sort (`?sort=latest|oldest|name`)
-- `POST /api/customers` — tambah customer
-- `GET /api/customers/{id}` — detail customer
-- `PUT /api/customers/{id}` — update customer
-- `DELETE /api/customers/{id}` — hapus customer
+**Bagian 1 — REST API** (`routes/api.php` → `Api\CustomerController`):
 
-Validasi: `name` wajib · `email` wajib, format email, unique · `phone_number` wajib · `address` opsional.
+| Method & Endpoint | Fungsi |
+|---|---|
+| `GET /api/customers` | List + pagination (`?page=`, `?per_page=` maks 100), search (`?search=` nama/email/no. HP), filter alamat (`?address=filled\|empty`), sort (`?sort=latest\|oldest\|name`) |
+| `POST /api/customers` | Tambah customer |
+| `GET /api/customers/{id}` | Detail satu customer (`404` bila tidak ada) |
+| `PUT /api/customers/{id}` | Update customer |
+| `DELETE /api/customers/{id}` | Hapus customer |
 
-**Bagian 2 — Web Admin** (React SPA, adaptasi layout admin Simpul Negeri — sidebar inset,
-breadcrumb, stat cards, tabel shadcn, ikon Lucide; aksen kuning diganti biru):
-Halaman web **murni mengonsumsi REST API di atas via `fetch()`** dari browser —
-Laravel hanya menyajikan satu entry view (`resources/views/app.blade.php`),
-**tanpa query DB/Eloquent langsung** dari sisi web.
-- Dashboard `/`: stat cards (total customer, baru 7 hari, alamat terisi) + tabel customer terbaru
-- List `/customers`: tabel + pagination + search + filter alamat & urutan + dialog konfirmasi hapus
-- List customer: tabel + pagination
-- Form tambah + validasi (pesan error 422 dari API ditampilkan per field)
-- Form edit terisi otomatis dari `GET /api/customers/{id}`
-- Hapus dengan dialog konfirmasi (Bootstrap modal) + `DELETE /api/...`
+Validasi input: `name` wajib · `email` wajib, format email, unique ·
+`phone_number` wajib · `address` opsional. Gagal validasi → `422`
+dengan rincian error per field.
 
-## Cara menjalankan (lokal)
+**Bagian 2 — Web Admin** (React SPA, `resources/js/`):
 
-Syarat: PHP >= 8.2 (dengan ekstensi `pdo_mysql`), Composer, MySQL.
+| Halaman | Fitur |
+|---|---|
+| `/` Dashboard | Stat cards (total customer, baru 7 hari, alamat terisi) + tabel customer terbaru |
+| `/customers` List | Tabel + pagination + search + filter alamat & urutan + hapus via dialog konfirmasi |
+| `/customers/create` | Form tambah, error 422 API tampil per field |
+| `/customers/:id` | Detail customer |
+| `/customers/:id/edit` | Form edit, terisi otomatis dari API |
+
+## Cara Setup (dari clone baru)
+
+Syarat: **PHP >= 8.2** (ekstensi `pdo_mysql`), **Composer**, **MySQL**, **Node.js + npm**.
 
 ```bash
-cd customer-management
+git clone https://github.com/labibnaufl/nesta-indo-Customer-Management-.git
+cd nesta-indo-Customer-Management-
+
+# 1. Dependensi PHP + file env (env tidak ikut ter-commit, buat dari contoh)
 composer install
 cp .env.example .env
 php artisan key:generate
 
-# asset frontend (Tailwind v4 + Alpine.js via Vite)
-npm install
-npm run build   # atau: npm run dev saat development
-
-# buat database MySQL
+# 2. Database MySQL (sesuaikan DB_USERNAME/DB_PASSWORD di .env bila perlu)
 mysql -u root -e "CREATE DATABASE customer_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+php artisan migrate --seed
+# seed mengisi: 1 user demo + 15 customer contoh (untuk mencoba pagination & filter)
 
-# sesuaikan .env bila perlu (DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD)
-php artisan migrate --seed   # seed: 1 user demo + 15 customer contoh (untuk pagination)
+# 3. Asset frontend
+npm install
+npm run build        # sekali saja; atau: npm run dev selama development
 
-php artisan serve            # buka http://localhost:8000/customers
+# 4. Jalankan
+php artisan serve    # buka http://localhost:8000/
 ```
 
-> Catatan: halaman web memanggil API dari browser (`fetch('/api/...')`),
-> jadi cukup **satu** proses `php artisan serve` — tidak ada deadlock self-request.
+Isi `.env` yang perlu diperhatikan:
 
-## Contoh request API
+```
+APP_URL=http://localhost:8000
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=customer_management
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+## Contoh Request API
 
 ```bash
-# list (paginasi)
-curl "http://localhost:8000/api/customers?page=1&per_page=10" -H "Accept: application/json"
+# list (paginasi + search + filter + sort)
+curl "http://localhost:8000/api/customers?page=1&per_page=10&search=budi&address=filled&sort=name" \
+  -H "Accept: application/json"
 
 # tambah
 curl -X POST http://localhost:8000/api/customers \
@@ -72,19 +106,22 @@ curl -X PUT http://localhost:8000/api/customers/1 \
 curl -X DELETE http://localhost:8000/api/customers/1 -H "Accept: application/json"
 ```
 
-Respons error validasi: `422` dengan body `{ "message": ..., "errors": { "field": [...] } }`;
-data tidak ditemukan: `404` dengan `{ "message": "Customer not found." }`.
-
-## Struktur penting
+## Struktur Project (penting)
 
 | Path | Keterangan |
 |---|---|
-| `database/migrations/*_create_customers_table.php` | Skema tabel `customers` |
-| `app/Models/Customer.php` | Model + `$fillable` |
 | `app/Http/Controllers/Api/CustomerController.php` | CRUD REST API + validasi |
-| `app/Http/Controllers/Web/CustomerWebController.php` | *(dihapus — digantikan React SPA)* |
-| `resources/views/app.blade.php` | Entry tunggal React SPA |
-| `resources/js/` | `App.jsx` (router), `components/AdminLayout.jsx` (sidebar+breadcrumb), `components/ui.jsx` (Button/Card/Input/Modal/dsb), `pages/` (Index, Form, Show), `lib/api.js` (client REST API) |
-| `routes/web.php` | Redirect `/` + catch-all `/customers{any?}` ke entry React |
-| `database/factories/CustomerFactory.php` + `database/seeders/CustomerSeeder.php` | Data contoh |
-| `routes/api.php` / `routes/web.php` | Definisi route API & web |
+| `app/Models/Customer.php` | Model + `$fillable` |
+| `database/migrations/*_create_customers_table.php` | Skema tabel `customers` |
+| `database/factories/CustomerFactory.php`, `seeders/CustomerSeeder.php` | Data contoh |
+| `routes/api.php` | Route API (`api.customers.*`) |
+| `routes/web.php` | Catch-all `/` & `/customers{any?}` → entry React |
+| `resources/views/app.blade.php` | Satu-satunya view: entry React SPA |
+| `resources/js/App.jsx` | Router (Dashboard, Index, Form, Show) |
+| `resources/js/components/AdminLayout.jsx` | Shell admin: sidebar + header breadcrumb |
+| `resources/js/components/ui.jsx` | Komponen reusable: Button, Card, Table, Input, Select, Modal, StatCard, dsb |
+| `resources/js/pages/` | `Dashboard.jsx`, `CustomersIndex.jsx`, `CustomerForm.jsx`, `CustomerShow.jsx` |
+| `resources/js/lib/api.js` | Client `fetch()` ke REST API |
+
+> Catatan arsitektur: tidak ada controller/query web ke database — seluruh halaman
+> React mengambil & mengirim data lewat `GET/POST/PUT/DELETE /api/customers`.

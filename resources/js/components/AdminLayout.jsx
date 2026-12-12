@@ -49,7 +49,7 @@ function SidebarLink({ to, icon: Icon, active, collapsed, children }) {
       className={cn(
         'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
         collapsed && 'justify-center',
-        active ? 'bg-blue-600 text-white' : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+        active ? 'bg-blue-600 text-white' : 'text-zinc-600 hover:bg-zinc-200'
       )}
     >
       <Icon className="size-5 shrink-0" />
@@ -70,7 +70,7 @@ export default function AdminLayout() {
       <div className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-20' : 'w-72')} />
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-10 hidden h-svh flex-col bg-slate-900 p-2 text-zinc-200 transition-[width] duration-200 md:flex',
+          'fixed inset-y-0 left-0 z-10 hidden h-svh flex-col bg-zinc-100 p-2 transition-[width] duration-200 md:flex',
           collapsed ? 'w-20' : 'w-72'
         )}
       >
@@ -82,8 +82,8 @@ export default function AdminLayout() {
             </div>
             {!collapsed && (
               <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold text-white">Customer Management</span>
-                <span className="truncate text-xs text-zinc-400">Admin Panel</span>
+                <span className="truncate font-semibold text-zinc-900">Customer Management</span>
+                <span className="truncate text-xs text-zinc-500">Admin Panel</span>
               </div>
             )}
           </div>
@@ -115,15 +115,15 @@ export default function AdminLayout() {
             </nav>
 
             {/* User */}
-            <div className="border-t border-white/10 p-2">
+            <div className="border-t border-zinc-200 p-2">
               <div className="flex items-center gap-2 px-1 py-1.5">
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-xs font-semibold text-white">
                   AD
                 </div>
                 {!collapsed && (
                   <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium text-white">Administrator</span>
-                    <span className="truncate text-xs text-zinc-400">admin@localhost</span>
+                    <span className="truncate font-medium text-zinc-900">Administrator</span>
+                    <span className="truncate text-xs text-zinc-500">admin@localhost</span>
                   </div>
                 )}
               </div>

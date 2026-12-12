@@ -149,6 +149,20 @@ export function Textarea({ invalid, className, ...props }) {
   );
 }
 
+export function Select({ className, children, ...props }) {
+  return (
+    <select
+      className={cn(
+        'h-9 rounded-md border border-zinc-300 bg-white px-3 text-sm shadow-xs outline-none focus-visible:border-blue-500',
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </select>
+  );
+}
+
 export function Field({ label, required, error, children }) {
   return (
     <div>

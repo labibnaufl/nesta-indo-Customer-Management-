@@ -18,9 +18,11 @@ async function request(path, options = {}) {
 }
 
 export const customersApi = {
-  list: ({ page = 1, perPage = 10, search = '' } = {}) => {
+  list: ({ page = 1, perPage = 10, search = '', address = 'all', sort = 'latest' } = {}) => {
     const params = new URLSearchParams({ page, per_page: perPage });
     if (search) params.set('search', search);
+    if (address && address !== 'all') params.set('address', address);
+    if (sort) params.set('sort', sort);
     return request(`/customers?${params.toString()}`);
   },
   get: (id) => request(`/customers/${id}`).then((json) => json.data),

@@ -47,8 +47,8 @@ function SidebarLink({ to, icon: Icon, active, collapsed, children }) {
     <Link
       to={to}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-        collapsed && 'justify-center',
+        'flex items-center gap-3 rounded-lg text-sm font-medium transition-colors',
+        collapsed ? 'mx-auto mb-2 size-11 justify-center px-0' : 'px-3 py-2',
         active ? 'bg-blue-600 text-white' : 'text-zinc-600 hover:bg-zinc-200'
       )}
     >

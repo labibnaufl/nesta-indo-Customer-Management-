@@ -6,6 +6,8 @@ Stack: **PHP Laravel 12**, **MySQL 8**, **React 19 + React Router + Tailwind v4 
 
 **Bagian 1 — REST API** (`routes/api.php` → `App\Http\Controllers\Api\CustomerController`):
 - `GET /api/customers` — list + pagination (`?page=`, `?per_page=`, maks 100)
+  + search (`?search=` nama/email/no. HP), filter alamat (`?address=filled|empty`),
+  sort (`?sort=latest|oldest|name`)
 - `POST /api/customers` — tambah customer
 - `GET /api/customers/{id}` — detail customer
 - `PUT /api/customers/{id}` — update customer
@@ -19,7 +21,7 @@ Halaman web **murni mengonsumsi REST API di atas via `fetch()`** dari browser �
 Laravel hanya menyajikan satu entry view (`resources/views/app.blade.php`),
 **tanpa query DB/Eloquent langsung** dari sisi web.
 - Dashboard `/`: stat cards (total customer, baru 7 hari, alamat terisi) + tabel customer terbaru
-- List `/customers`: tabel + pagination + search + dialog konfirmasi hapus
+- List `/customers`: tabel + pagination + search + filter alamat & urutan + dialog konfirmasi hapus
 - List customer: tabel + pagination
 - Form tambah + validasi (pesan error 422 dari API ditampilkan per field)
 - Form edit terisi otomatis dari `GET /api/customers/{id}`

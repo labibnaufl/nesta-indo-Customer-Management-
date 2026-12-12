@@ -1,4 +1,6 @@
-/** Minimal class-names joiner (tanpa dependensi tambahan). */
+import { twMerge } from 'tailwind-merge';
+
+/** Gabung class dengan override yang bersih (ala clsx + tailwind-merge). */
 export function cn(...parts) {
-  return parts.filter(Boolean).join(' ');
+  return twMerge(parts.filter(Boolean).join(' '));
 }

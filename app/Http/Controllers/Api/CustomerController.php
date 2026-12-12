@@ -14,7 +14,7 @@ class CustomerController extends Controller
         $perPage = (int) $request->query('per_page', 10);
         $perPage = $perPage > 0 && $perPage <= 100 ? $perPage : 10;
 
-        $query = Customer::query()->orderByDesc('id');
+        $query = Customer::query();
 
         if ($search = $request->query('search')) {
             $query->where(function ($q) use ($search) {
@@ -23,6 +23,20 @@ class CustomerController extends Controller
                     ->orWhere('phone_number', 'like', "%{$search}%");
             });
         }
+
+        if ($request->query('address') === 'filled') {
+            $query->whereNotNull('address')->where('address', '!=', '');
+        } elseif ($request->query('address') === 'empty') {
+            $query->where(function ($q) {
+                $q->whereNull('address')->orWhere('address', '=', '');
+            });
+        }
+
+        match ($request->query('sort', 'latest')) {
+            'oldest' => $query->orderBy('id'),
+            'name' => $query->orderBy('name')->orderBy('id'),
+            default => $query->orderByDesc('id'),
+        };
 
         return response()->json($query->paginate($perPage));
     }

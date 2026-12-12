@@ -12,6 +12,7 @@ import {
   CardTitle,
   Input,
   Modal,
+  Select,
   Skeleton,
   Table,
   TBody,
@@ -51,16 +52,18 @@ export default function CustomersIndex() {
   const [page, setPage] = useState(1);
   const [input, setInput] = useState('');
   const [search, setSearch] = useState('');
+  const [addressFilter, setAddressFilter] = useState('all');
+  const [sort, setSort] = useState('latest');
   const [firstLoad, setFirstLoad] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [notice, setNotice] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [confirming, setConfirming] = useState(false);
 
-  const load = useCallback(async (pageNum, term) => {
+  const load = useCallback(async (pageNum, term, addr, sortBy) => {
     setLoadError(false);
     try {
-      const json = await customersApi.list({ page: pageNum, perPage: 10, search: term });
+      const json = await customersApi.list({ page: pageNum, perPage: 10, search: term, address: addr, sort: sortBy });
       setData(json.data);
       setMeta(json);
     } catch {
@@ -71,8 +74,8 @@ export default function CustomersIndex() {
   }, []);
 
   useEffect(() => {
-    load(page, search);
-  }, [page, search, load]);
+    load(page, search, addressFilter, sort);
+  }, [page, search, addressFilter, sort, load]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -97,7 +100,7 @@ export default function CustomersIndex() {
       setDeleting(null);
       setNotice({ type: 'success', text: 'Customer berhasil dihapus.' });
       setPage(1);
-      load(1, search);
+      load(1, search, addressFilter, sort);
     } catch {
       setDeleting(null);
       setNotice({ type: 'error', text: 'Gagal menghapus customer.' });
@@ -135,12 +138,38 @@ export default function CustomersIndex() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Input
-            placeholder="Cari nama, email, no. HP..."
-            className="sm:max-w-xs"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Input
+              placeholder="Cari nama, email, no. HP..."
+              className="sm:max-w-xs"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+            <Select
+              className="sm:w-44"
+              value={addressFilter}
+              onChange={(e) => {
+                setAddressFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="all">Semua alamat</option>
+              <option value="filled">Alamat terisi</option>
+              <option value="empty">Alamat kosong</option>
+            </Select>
+            <Select
+              className="sm:w-44"
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="latest">Terbaru</option>
+              <option value="oldest">Terlama</option>
+              <option value="name">Nama A–Z</option>
+            </Select>
+          </div>
 
           {loadError ? (
             <p className="py-8 text-center text-sm text-red-600">Gagal memuat data dari API.</p>

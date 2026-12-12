@@ -1,13 +1,17 @@
 <?php
 
-use App\Http\Controllers\Web\CustomerWebController;
 use Illuminate\Support\Facades\Route;
 
+/*
+ * Frontend React SPA: Laravel hanya menyajikan satu entry view,
+ * seluruh data diambil lewat REST API (/api/*) dari React.
+ * Tanpa query DB/Eloquent langsung dari sisi web.
+ */
+
 Route::get('/', function () {
-    return redirect()->route('customers.index');
+    return redirect('/customers');
 });
 
-Route::get('/customers', [CustomerWebController::class, 'index'])->name('customers.index');
-Route::get('/customers/create', [CustomerWebController::class, 'create'])->name('customers.create');
-Route::get('/customers/{id}', [CustomerWebController::class, 'show'])->name('customers.show');
-Route::get('/customers/{id}/edit', [CustomerWebController::class, 'edit'])->name('customers.edit');
+Route::get('/customers{any?}', function () {
+    return view('app');
+})->where('any', '^(\\/.*)?$');

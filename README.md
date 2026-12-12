@@ -1,6 +1,6 @@
 # Customer Management — Studi Kasus Fullstack Developer
 
-Stack: **PHP Laravel 12**, **MySQL 8**, **Blade + Bootstrap 5 + Vanilla JS** (tanpa build step).
+Stack: **PHP Laravel 12**, **MySQL 8**, **React 19 + React Router + Tailwind v4 + Lucide** (via Vite, satu repo & satu server).
 
 ## Fitur
 
@@ -13,9 +13,10 @@ Stack: **PHP Laravel 12**, **MySQL 8**, **Blade + Bootstrap 5 + Vanilla JS** (ta
 
 Validasi: `name` wajib · `email` wajib, format email, unique · `phone_number` wajib · `address` opsional.
 
-**Bagian 2 — Web Admin** (`/customers`, Blade):
+**Bagian 2 — Web Admin** (`/customers`, React SPA):
 Halaman web **murni mengonsumsi REST API di atas via `fetch()`** dari browser —
-controller web hanya mengembalikan view, **tanpa query DB/Eloquent langsung**.
+Laravel hanya menyajikan satu entry view (`resources/views/app.blade.php`),
+**tanpa query DB/Eloquent langsung** dari sisi web.
 - List customer: tabel + pagination
 - Form tambah + validasi (pesan error 422 dari API ditampilkan per field)
 - Form edit terisi otomatis dari `GET /api/customers/{id}`
@@ -76,10 +77,9 @@ data tidak ditemukan: `404` dengan `{ "message": "Customer not found." }`.
 | `database/migrations/*_create_customers_table.php` | Skema tabel `customers` |
 | `app/Models/Customer.php` | Model + `$fillable` |
 | `app/Http/Controllers/Api/CustomerController.php` | CRUD REST API + validasi |
-| `app/Http/Controllers/Web/CustomerWebController.php` | Hanya return view (tanpa DB) |
-| `resources/views/layouts/app.blade.php` | Shell admin: sidebar collapsible + header breadcrumb (Alpine.js) |
-| `resources/views/components/ui/` | Komponen reusable: `button`, `card`, `field`, `input`, `textarea`, `modal`, `breadcrumb`, `page-header` |
-| `resources/views/components/layout/` | `nav-group`, `sidebar-link` |
-| `resources/views/customers/` | `index` (tabel+pagination+modal hapus), `create`, `edit`, `show` |
+| `app/Http/Controllers/Web/CustomerWebController.php` | *(dihapus — digantikan React SPA)* |
+| `resources/views/app.blade.php` | Entry tunggal React SPA |
+| `resources/js/` | `App.jsx` (router), `components/AdminLayout.jsx` (sidebar+breadcrumb), `components/ui.jsx` (Button/Card/Input/Modal/dsb), `pages/` (Index, Form, Show), `lib/api.js` (client REST API) |
+| `routes/web.php` | Redirect `/` + catch-all `/customers{any?}` ke entry React |
 | `database/factories/CustomerFactory.php` + `database/seeders/CustomerSeeder.php` | Data contoh |
 | `routes/api.php` / `routes/web.php` | Definisi route API & web |

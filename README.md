@@ -13,10 +13,13 @@ Stack: **PHP Laravel 12**, **MySQL 8**, **React 19 + React Router + Tailwind v4 
 
 Validasi: `name` wajib · `email` wajib, format email, unique · `phone_number` wajib · `address` opsional.
 
-**Bagian 2 — Web Admin** (`/customers`, React SPA):
+**Bagian 2 — Web Admin** (React SPA, adaptasi layout admin Simpul Negeri — sidebar inset,
+breadcrumb, stat cards, tabel shadcn, ikon Lucide; aksen kuning diganti biru):
 Halaman web **murni mengonsumsi REST API di atas via `fetch()`** dari browser —
 Laravel hanya menyajikan satu entry view (`resources/views/app.blade.php`),
 **tanpa query DB/Eloquent langsung** dari sisi web.
+- Dashboard `/`: stat cards (total customer, baru 7 hari, alamat terisi) + tabel customer terbaru
+- List `/customers`: tabel + pagination + search + dialog konfirmasi hapus
 - List customer: tabel + pagination
 - Form tambah + validasi (pesan error 422 dari API ditampilkan per field)
 - Form edit terisi otomatis dari `GET /api/customers/{id}`

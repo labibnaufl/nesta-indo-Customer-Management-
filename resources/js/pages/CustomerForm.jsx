@@ -1,6 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Card, CardContent, Field, Input, PageHeader, Textarea } from '../components/ui';
+import { UserPlus } from 'lucide-react';
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Field,
+  Input,
+  Skeleton,
+  Textarea,
+} from '../components/ui';
 import { ApiError, customersApi } from '../lib/api';
 
 const EMPTY = { name: '', email: '', phone_number: '', address: '' };
@@ -14,6 +27,7 @@ export default function CustomerForm({ mode }) {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(isEdit);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -38,8 +52,10 @@ export default function CustomerForm({ mode }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     setErrors({});
     setFormError('');
+    setSaving(true);
     try {
       if (isEdit) {
         await customersApi.update(id, { ...form, address: form.address || null });
@@ -54,32 +70,49 @@ export default function CustomerForm({ mode }) {
       } else {
         setFormError(isEdit ? 'Gagal mengupdate customer.' : 'Gagal menyimpan customer.');
       }
+    } finally {
+      setSaving(false);
     }
   };
 
   const err = (field) => (errors[field] ? errors[field][0] : '');
+  const title = isEdit ? 'Edit Customer' : 'Tambah Customer';
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={isEdit ? 'Edit Customer' : 'Tambah Customer'}
-        subtitle={
-          isEdit ? 'Perbarui data customer di bawah ini.' : 'Lengkapi data customer baru di bawah ini.'
-        }
-      />
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        <p className="text-zinc-500">
+          {isEdit ? 'Perbarui data customer di bawah ini.' : 'Lengkapi data customer baru di bawah ini.'}
+        </p>
+      </div>
 
       <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <UserPlus className="size-5" />
+            <CardTitle>{title}</CardTitle>
+          </div>
+          <CardDescription>
+            Field bertanda * wajib diisi. Email harus unik.
+          </CardDescription>
+        </CardHeader>
         <CardContent>
-          {formError === 'not-found' ? (
-            <p className="text-sm text-zinc-500">Customer tidak ditemukan.</p>
-          ) : formError ? (
-            <Alert variant="error">{formError}</Alert>
-          ) : null}
-
           {loading ? (
-            <p className="text-sm text-zinc-500">Memuat data customer...</p>
+            <div className="space-y-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : formError === 'not-found' ? (
+            <p className="py-4 text-center text-sm text-zinc-500">Customer tidak ditemukan.</p>
           ) : (
-            formError !== 'not-found' && (
+            <>
+              {formError && (
+                <div className="mb-4">
+                  <Alert variant="error">{formError}</Alert>
+                </div>
+              )}
               <form onSubmit={submit} noValidate className="space-y-5">
                 <Field label="Nama" required error={err('name')}>
                   <Input value={form.name} onChange={set('name')} placeholder="Nama lengkap customer" invalid={!!err('name')} />
@@ -94,11 +127,13 @@ export default function CustomerForm({ mode }) {
                   <Textarea rows={3} value={form.address} onChange={set('address')} placeholder="Alamat lengkap (opsional)" invalid={!!err('address')} />
                 </Field>
                 <div className="flex justify-end gap-2 pt-1">
-                  <Button to="/customers" variant="secondary">Kembali</Button>
-                  <Button type="submit" variant="primary">{isEdit ? 'Update' : 'Simpan'}</Button>
+                  <Button to="/customers" variant="outline">Kembali</Button>
+                  <Button type="submit" variant="primary" disabled={saving}>
+                    {saving ? 'Menyimpan...' : isEdit ? 'Update' : 'Simpan'}
+                  </Button>
                 </div>
               </form>
-            )
+            </>
           )}
         </CardContent>
       </Card>

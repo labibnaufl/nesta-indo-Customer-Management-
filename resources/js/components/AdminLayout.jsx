@@ -1,28 +1,45 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Menu, UserPlus, Users } from 'lucide-react';
+import { LayoutDashboard, PanelLeft, UserPlus, Users } from 'lucide-react';
 import { Breadcrumb } from './ui';
 import { cn } from '../lib/utils';
 
 const NAV_GROUPS = [
   {
     label: 'Utama',
-    items: [{ to: '/customers', label: 'Dashboard', icon: LayoutDashboard, match: ['index'] }],
+    items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard, match: ['dashboard'] }],
   },
   {
     label: 'Manajemen',
     items: [
-      { to: '/customers', label: 'Customer', icon: Users, match: ['show', 'edit'] },
+      { to: '/customers', label: 'Customer', icon: Users, match: ['index', 'show', 'edit'] },
       { to: '/customers/create', label: 'Tambah Customer', icon: UserPlus, match: ['create'] },
     ],
   },
 ];
 
 function activePage(pathname) {
+  if (pathname === '/') return 'dashboard';
   if (pathname === '/customers/create') return 'create';
   if (/^\/customers\/[^/]+\/edit$/.test(pathname)) return 'edit';
   if (/^\/customers\/[^/]+$/.test(pathname)) return 'show';
   return 'index';
+}
+
+function buildCrumbs(pathname) {
+  const base = [{ label: 'Dashboard', href: '/' }];
+  if (pathname === '/') return [{ label: 'Dashboard' }];
+  if (pathname === '/customers') return [...base, { label: 'Customer' }];
+  if (pathname === '/customers/create') {
+    return [...base, { label: 'Customer', href: '/customers' }, { label: 'Tambah' }];
+  }
+  if (/^\/customers\/[^/]+\/edit$/.test(pathname)) {
+    return [...base, { label: 'Customer', href: '/customers' }, { label: 'Edit' }];
+  }
+  if (/^\/customers\/[^/]+$/.test(pathname)) {
+    return [...base, { label: 'Customer', href: '/customers' }, { label: 'Detail' }];
+  }
+  return base;
 }
 
 function SidebarLink({ to, icon: Icon, active, collapsed, children }) {
@@ -35,24 +52,10 @@ function SidebarLink({ to, icon: Icon, active, collapsed, children }) {
         active ? 'bg-blue-100 text-blue-900' : 'text-zinc-600 hover:bg-zinc-100'
       )}
     >
-      <Icon className="h-5 w-5 shrink-0" />
+      <Icon className="size-5 shrink-0" />
       {!collapsed && <span className="truncate">{children}</span>}
     </Link>
   );
-}
-
-function buildCrumbs(pathname) {
-  const base = [{ label: 'Dashboard', href: '/customers' }];
-  if (pathname === '/customers/create') {
-    return [...base, { label: 'Customer', href: '/customers' }, { label: 'Tambah' }];
-  }
-  if (/^\/customers\/[^/]+\/edit$/.test(pathname)) {
-    return [...base, { label: 'Customer', href: '/customers' }, { label: 'Edit' }];
-  }
-  if (/^\/customers\/[^/]+$/.test(pathname)) {
-    return [...base, { label: 'Customer', href: '/customers' }, { label: 'Detail' }];
-  }
-  return [...base, { label: 'Customer' }];
 }
 
 export default function AdminLayout() {
@@ -62,86 +65,94 @@ export default function AdminLayout() {
   const crumbs = buildCrumbs(pathname);
 
   return (
-    <div className="flex min-h-screen">
-      {/* ===== Sidebar ===== */}
-      <aside
+    <div className="flex min-h-svh bg-[#FAFAFA]">
+      {/* ===== Sidebar (variant inset, w-72) ===== */}
+      <div className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-20' : 'w-72')} />
+      <div
         className={cn(
-          'sticky top-0 flex h-screen min-h-screen shrink-0 flex-col border-r border-zinc-200 bg-white transition-all',
-          collapsed ? 'w-[4.5rem]' : 'w-64'
+          'fixed inset-y-0 left-0 z-10 hidden h-svh flex-col bg-white p-2 transition-[width] duration-200 md:flex',
+          collapsed ? 'w-20' : 'w-72'
         )}
       >
-        <div className="flex h-16 items-center gap-3 border-b border-zinc-200 px-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-lg font-bold text-white">
-            C
-          </div>
-          {!collapsed && (
-            <div className="leading-tight">
-              <p className="truncate text-sm font-semibold">Customer Management</p>
-              <p className="truncate text-xs text-zinc-500">Admin Panel</p>
-            </div>
-          )}
-        </div>
-
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label}>
+        <div className="flex h-full w-full flex-col">
+            {/* Brand */}
+            <div className="flex items-center gap-2 px-2 py-2">
+              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-blue-600 text-lg font-bold text-white">
+                C
+              </div>
               {!collapsed && (
-                <p className="mb-1 px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                  {group.label}
-                </p>
+                <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">Customer Management</span>
+                  <span className="truncate text-xs text-zinc-500">Admin Panel</span>
+                </div>
               )}
-              <div className="space-y-0.5">
-                {group.items.map((item) => (
-                  <SidebarLink
-                    key={item.label}
-                    to={item.to}
-                    icon={item.icon}
-                    collapsed={collapsed}
-                    active={item.match.includes(page)}
-                  >
-                    {item.label}
-                  </SidebarLink>
-                ))}
-              </div>
             </div>
-          ))}
-        </nav>
 
-        <div className="border-t border-zinc-200 p-3">
-          <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-xs font-semibold text-white">
-              AD
-            </div>
-            {!collapsed && (
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-sm font-medium">Administrator</p>
-                <p className="truncate text-xs text-zinc-500">admin@localhost</p>
+            {/* Nav */}
+            <nav className="flex-1 space-y-6 overflow-y-auto px-1 py-4">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.label}>
+                  {!collapsed && (
+                    <p className="mb-1 px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                      {group.label}
+                    </p>
+                  )}
+                  <div className="space-y-0.5">
+                    {group.items.map((item) => (
+                      <SidebarLink
+                        key={item.label}
+                        to={item.to}
+                        icon={item.icon}
+                        collapsed={collapsed}
+                        active={item.match.includes(page)}
+                      >
+                        {item.label}
+                      </SidebarLink>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </nav>
+
+            {/* User */}
+            <div className="border-t border-zinc-200 p-2">
+              <div className="flex items-center gap-2 px-1 py-1.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-xs font-semibold text-white">
+                  AD
+                </div>
+                {!collapsed && (
+                  <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-medium">Administrator</span>
+                    <span className="truncate text-xs text-zinc-500">admin@localhost</span>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
-      </aside>
 
-      {/* ===== Main ===== */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b border-zinc-200 bg-white px-4">
+      {/* ===== Inset content ===== */}
+      <main className={cn('relative flex w-full min-w-0 flex-1 flex-col rounded-xl bg-white shadow-sm', collapsed ? 'm-2' : 'm-2 ml-0')}>
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-zinc-200 px-4">
           <button
             onClick={() => setCollapsed((v) => !v)}
-            className="rounded-md p-1.5 text-zinc-600 hover:bg-zinc-100"
-            title="Tutup/buka sidebar"
+            className="inline-flex size-7 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all outline-none hover:bg-zinc-100"
+            title="Toggle Sidebar"
           >
-            <Menu className="h-5 w-5" />
+            <PanelLeft className="size-4" />
           </button>
-          <div className="h-4 w-px bg-zinc-200" />
+          <div className="mr-2 h-4 w-px bg-zinc-200" />
           <Breadcrumb items={crumbs} />
         </header>
 
-        <main className="flex-1 p-6 lg:p-8">
-          <div className="mx-auto max-w-6xl">
-            <Outlet />
+        <div className="flex flex-1 flex-col">
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="flex flex-col gap-4 px-2 py-4 md:gap-6 md:py-6 lg:px-4">
+              <Outlet />
+            </div>
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

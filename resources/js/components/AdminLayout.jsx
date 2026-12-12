@@ -65,7 +65,7 @@ export default function AdminLayout() {
   const crumbs = buildCrumbs(pathname);
 
   return (
-    <div className="flex min-h-svh bg-[#FAFAFA]">
+    <div className="flex min-h-svh bg-zinc-100">
       {/* ===== Sidebar (variant inset, w-72) ===== */}
       <div className={cn('hidden shrink-0 transition-[width] duration-200 md:block', collapsed ? 'w-20' : 'w-72')} />
       <div

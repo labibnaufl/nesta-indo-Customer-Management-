@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Clock3, MapPinHouse, Users } from 'lucide-react';
 import {
   Alert,
-  Button,
   Card,
   CardContent,
   CardDescription,
@@ -139,12 +138,6 @@ export default function Dashboard() {
           </Table>
         </CardContent>
       </Card>
-
-      <div className="flex justify-end">
-        <Button to="/customers/create" variant="primary">
-          + Tambah Customer
-        </Button>
-      </div>
     </div>
   );
 }

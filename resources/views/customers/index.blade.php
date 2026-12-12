@@ -3,30 +3,28 @@
 @section('title', 'Customer')
 
 @section('breadcrumb')
-<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Dashboard</a>
-<span class="text-zinc-300">/</span>
-<span class="text-zinc-900 font-medium">Customer</span>
+    <x-ui.breadcrumb :items="[
+        ['label' => 'Dashboard', 'href' => route('customers.index')],
+        ['label' => 'Customer'],
+    ]" />
 @endsection
 
 @section('content')
-<div class="space-y-6">
-    <div class="flex flex-col gap-2">
-        <h1 class="text-3xl font-bold tracking-tight">Customer</h1>
-        <p class="text-zinc-500">Kelola data customer melalui REST API.</p>
-    </div>
+<div x-data="{ deleteOpen: false, deleteId: null, deleteName: '' }" class="space-y-6">
+    <x-ui.page-header title="Customer" subtitle="Kelola data customer melalui REST API." />
 
     <div id="alertBox"></div>
 
-    <div class="rounded-xl border border-zinc-200 bg-white">
-        <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200">
-            <input id="searchInput" type="text" placeholder="Cari nama, email, no. HP..."
-                class="w-full sm:max-w-xs rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-            <a href="{{ route('customers.create') }}"
-               class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                Tambah Customer
-            </a>
-        </div>
+    <x-ui.card :padded="false">
+        <x-slot:header>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <x-ui.input id="searchInput" type="text" placeholder="Cari nama, email, no. HP..." class="sm:max-w-xs" />
+                <x-ui.button :href="route('customers.create')" variant="primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    Tambah Customer
+                </x-ui.button>
+            </div>
+        </x-slot:header>
 
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -37,7 +35,7 @@
                         <th class="px-4 py-3 font-medium">Email</th>
                         <th class="px-4 py-3 font-medium">No. HP</th>
                         <th class="px-4 py-3 font-medium">Alamat</th>
-                        <th class="px-4 py-3 font-medium text-right">Aksi</th>
+                        <th class="px-4 py-3 text-right font-medium">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="customerRows">
@@ -46,24 +44,22 @@
             </table>
         </div>
 
-        <div class="flex flex-col gap-3 border-t border-zinc-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-xs text-zinc-500" id="pageInfo"></p>
-            <div class="flex items-center gap-1" id="pagination"></div>
-        </div>
-    </div>
-</div>
+        <x-slot:footer>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs text-zinc-500" id="pageInfo"></p>
+                <div class="flex items-center gap-1" id="pagination"></div>
+            </div>
+        </x-slot:footer>
+    </x-ui.card>
 
-<!-- Dialog konfirmasi hapus -->
-<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center">
-    <div class="absolute inset-0 bg-black/50" data-close-modal></div>
-    <div class="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h3 class="text-lg font-semibold">Hapus Customer?</h3>
-        <p class="mt-2 text-sm text-zinc-600">Yakin ingin menghapus customer <span id="deleteName" class="font-semibold text-zinc-900"></span>? Tindakan ini tidak dapat dibatalkan.</p>
-        <div class="mt-6 flex justify-end gap-2">
-            <button type="button" data-close-modal class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100">Batal</button>
-            <button type="button" id="confirmDeleteBtn" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Ya, Hapus</button>
-        </div>
-    </div>
+    <x-ui.modal show="deleteOpen" close="deleteOpen = false" title="Hapus Customer?">
+        Yakin ingin menghapus customer <span x-text="deleteName" class="font-semibold text-zinc-900"></span>?
+        Tindakan ini tidak dapat dibatalkan.
+        <x-slot:footer>
+            <x-ui.button variant="secondary" @click="deleteOpen = false">Batal</x-ui.button>
+            <x-ui.button variant="danger" id="confirmDeleteBtn">Ya, Hapus</x-ui.button>
+        </x-slot:footer>
+    </x-ui.modal>
 </div>
 @endsection
 
@@ -117,9 +113,9 @@ async function loadCustomers(page = 1) {
                 <td class="px-4 py-3 text-zinc-600 max-w-56 truncate">${escapeHtml(c.address ?? '-')}</td>
                 <td class="px-4 py-3">
                     <div class="flex justify-end gap-1.5">
-                        <a href="/customers/${c.id}" class="rounded-md border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100">Detail</a>
-                        <a href="/customers/${c.id}/edit" class="rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Edit</a>
-                        <button onclick="askDelete(${c.id}, '${escapeHtml(c.name)}')" class="rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-700">Hapus</button>
+                        <a href="/customers/${c.id}" class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100">Detail</a>
+                        <a href="/customers/${c.id}/edit" class="inline-flex items-center rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Edit</a>
+                        <button data-delete-id="${c.id}" data-delete-name="${escapeHtml(c.name)}" class="inline-flex items-center rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-red-700">Hapus</button>
                     </div>
                 </td>
             </tr>`).join('');
@@ -128,8 +124,8 @@ async function loadCustomers(page = 1) {
     const pagination = document.getElementById('pagination');
     pagination.innerHTML = '';
     const btn = (label, page, disabled = false, active = false) => `
-        <button ${disabled ? 'disabled' : `onclick="loadCustomers(${page})"`}
-            class="min-w-8 rounded-md px-2.5 py-1.5 text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'border border-zinc-300 text-zinc-700 hover:bg-zinc-100'} disabled:opacity-40">${label}</button>`;
+        <button ${disabled ? 'disabled' : `data-page="${page}"`}
+            class="min-w-8 rounded-md px-2.5 py-1.5 text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100'} disabled:opacity-40">${label}</button>`;
     pagination.innerHTML =
         btn('&laquo;', json.current_page - 1, !json.prev_page_url) +
         Array.from({ length: json.last_page }, (_, i) => btn(i + 1, i + 1, false, json.current_page === i + 1)).join('') +
@@ -139,26 +135,19 @@ async function loadCustomers(page = 1) {
         `Menampilkan ${json.from ?? 0} - ${json.to ?? 0} dari ${json.total} data`;
 }
 
-function openModal() {
-    const m = document.getElementById('deleteModal');
-    m.classList.remove('hidden');
-    m.classList.add('flex');
-}
-function closeModal() {
-    const m = document.getElementById('deleteModal');
-    m.classList.add('hidden');
-    m.classList.remove('flex');
-    deleteId = null;
-}
+document.getElementById('customerRows').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-id]');
+    if (!btn) return;
+    deleteId = btn.dataset.deleteId;
+    const scope = Alpine.$data(btn.closest('[x-data]'));
+    scope.deleteId = deleteId;
+    scope.deleteName = btn.dataset.deleteName;
+    scope.deleteOpen = true;
+});
 
-function askDelete(id, name) {
-    deleteId = id;
-    document.getElementById('deleteName').textContent = name;
-    openModal();
-}
-
-document.querySelectorAll('[data-close-modal]').forEach(el => {
-    el.addEventListener('click', closeModal);
+document.getElementById('pagination').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-page]');
+    if (btn) loadCustomers(Number(btn.dataset.page));
 });
 
 document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
@@ -167,13 +156,15 @@ document.getElementById('confirmDeleteBtn').addEventListener('click', async () =
         method: 'DELETE',
         headers: { 'Accept': 'application/json' }
     });
-    closeModal();
+    const scope = Alpine.$data(document.querySelector('[x-data]'));
+    scope.deleteOpen = false;
     if (res.ok) {
         showAlert('Customer berhasil dihapus.');
         loadCustomers(1);
     } else {
         showAlert('Gagal menghapus customer.', 'error');
     }
+    deleteId = null;
 });
 
 let searchTimer = null;

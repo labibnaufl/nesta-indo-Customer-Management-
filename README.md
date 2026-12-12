@@ -31,6 +31,10 @@ composer install
 cp .env.example .env
 php artisan key:generate
 
+# asset frontend (Tailwind v4 + Alpine.js via Vite)
+npm install
+npm run build   # atau: npm run dev saat development
+
 # buat database MySQL
 mysql -u root -e "CREATE DATABASE customer_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
@@ -73,6 +77,9 @@ data tidak ditemukan: `404` dengan `{ "message": "Customer not found." }`.
 | `app/Models/Customer.php` | Model + `$fillable` |
 | `app/Http/Controllers/Api/CustomerController.php` | CRUD REST API + validasi |
 | `app/Http/Controllers/Web/CustomerWebController.php` | Hanya return view (tanpa DB) |
+| `resources/views/layouts/app.blade.php` | Shell admin: sidebar collapsible + header breadcrumb (Alpine.js) |
+| `resources/views/components/ui/` | Komponen reusable: `button`, `card`, `field`, `input`, `textarea`, `modal`, `breadcrumb`, `page-header` |
+| `resources/views/components/layout/` | `nav-group`, `sidebar-link` |
 | `resources/views/customers/` | `index` (tabel+pagination+modal hapus), `create`, `edit`, `show` |
 | `database/factories/CustomerFactory.php` + `database/seeders/CustomerSeeder.php` | Data contoh |
 | `routes/api.php` / `routes/web.php` | Definisi route API & web |

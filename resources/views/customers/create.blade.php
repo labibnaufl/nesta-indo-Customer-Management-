@@ -3,53 +3,38 @@
 @section('title', 'Tambah Customer')
 
 @section('breadcrumb')
-<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Dashboard</a>
-<span class="text-zinc-300">/</span>
-<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Customer</a>
-<span class="text-zinc-300">/</span>
-<span class="text-zinc-900 font-medium">Tambah</span>
+    <x-ui.breadcrumb :items="[
+        ['label' => 'Dashboard', 'href' => route('customers.index')],
+        ['label' => 'Customer', 'href' => route('customers.index')],
+        ['label' => 'Tambah'],
+    ]" />
 @endsection
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col gap-2">
-        <h1 class="text-3xl font-bold tracking-tight">Tambah Customer</h1>
-        <p class="text-zinc-500">Lengkapi data customer baru di bawah ini.</p>
-    </div>
+    <x-ui.page-header title="Tambah Customer" subtitle="Lengkapi data customer baru di bawah ini." />
 
-    <div class="rounded-xl border border-zinc-200 bg-white p-6">
+    <x-ui.card>
         <div id="formAlert"></div>
         <form id="createForm" novalidate class="space-y-5">
-            <div>
-                <label for="field-name" class="mb-1.5 block text-sm font-medium">Nama *</label>
-                <input type="text" id="field-name" placeholder="Nama lengkap customer"
-                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                <p id="error-name" class="mt-1 hidden text-xs text-red-600"></p>
-            </div>
-            <div>
-                <label for="field-email" class="mb-1.5 block text-sm font-medium">Email *</label>
-                <input type="email" id="field-email" placeholder="nama@email.com"
-                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                <p id="error-email" class="mt-1 hidden text-xs text-red-600"></p>
-            </div>
-            <div>
-                <label for="field-phone_number" class="mb-1.5 block text-sm font-medium">No. HP *</label>
-                <input type="text" id="field-phone_number" placeholder="08xxxxxxxxxx"
-                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                <p id="error-phone_number" class="mt-1 hidden text-xs text-red-600"></p>
-            </div>
-            <div>
-                <label for="field-address" class="mb-1.5 block text-sm font-medium">Alamat</label>
-                <textarea id="field-address" rows="3" placeholder="Alamat lengkap (opsional)"
-                    class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"></textarea>
-                <p id="error-address" class="mt-1 hidden text-xs text-red-600"></p>
-            </div>
+            <x-ui.field label="Nama" field="name" required>
+                <x-ui.input id="field-name" type="text" placeholder="Nama lengkap customer" />
+            </x-ui.field>
+            <x-ui.field label="Email" field="email" required>
+                <x-ui.input id="field-email" type="email" placeholder="nama@email.com" />
+            </x-ui.field>
+            <x-ui.field label="No. HP" field="phone_number" required>
+                <x-ui.input id="field-phone_number" type="text" placeholder="08xxxxxxxxxx" />
+            </x-ui.field>
+            <x-ui.field label="Alamat" field="address">
+                <x-ui.textarea id="field-address" rows="3" placeholder="Alamat lengkap (opsional)" />
+            </x-ui.field>
             <div class="flex justify-end gap-2 pt-1">
-                <a href="{{ route('customers.index') }}" class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100">Kembali</a>
-                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Simpan</button>
+                <x-ui.button :href="route('customers.index')" variant="secondary">Kembali</x-ui.button>
+                <x-ui.button type="submit" variant="primary">Simpan</x-ui.button>
             </div>
         </form>
-    </div>
+    </x-ui.card>
 </div>
 @endsection
 
@@ -89,7 +74,7 @@ document.getElementById('createForm').addEventListener('submit', async (e) => {
 
 function clearErrors() {
     ['name', 'email', 'phone_number', 'address'].forEach(f => {
-        document.getElementById('field-' + f).classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+        document.getElementById('field-' + f).classList.remove('field-invalid');
         const err = document.getElementById('error-' + f);
         err.textContent = '';
         err.classList.add('hidden');
@@ -101,7 +86,7 @@ function showErrors(errors) {
         const input = document.getElementById('field-' + field);
         const err = document.getElementById('error-' + field);
         if (input && err) {
-            input.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+            input.classList.add('field-invalid');
             err.textContent = messages[0];
             err.classList.remove('hidden');
         }

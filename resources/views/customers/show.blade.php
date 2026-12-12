@@ -3,29 +3,28 @@
 @section('title', 'Detail Customer')
 
 @section('breadcrumb')
-<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Dashboard</a>
-<span class="text-zinc-300">/</span>
-<a href="{{ route('customers.index') }}" class="hover:text-zinc-900">Customer</a>
-<span class="text-zinc-300">/</span>
-<span class="text-zinc-900 font-medium">Detail</span>
+    <x-ui.breadcrumb :items="[
+        ['label' => 'Dashboard', 'href' => route('customers.index')],
+        ['label' => 'Customer', 'href' => route('customers.index')],
+        ['label' => 'Detail'],
+    ]" />
 @endsection
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col gap-2">
-        <h1 class="text-3xl font-bold tracking-tight">Detail Customer</h1>
-        <p class="text-zinc-500">Informasi lengkap customer.</p>
-    </div>
+    <x-ui.page-header title="Detail Customer" subtitle="Informasi lengkap customer." />
 
-    <div class="rounded-xl border border-zinc-200 bg-white">
+    <x-ui.card :padded="false">
         <div class="p-6" id="detailBody">
             <p class="text-sm text-zinc-500">Memuat data customer...</p>
         </div>
-        <div class="flex justify-end gap-2 border-t border-zinc-200 p-4" id="detailFooter" style="display:none">
-            <a href="{{ route('customers.index') }}" class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100">Kembali</a>
-            <a href="/customers/{{ $id }}/edit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Edit</a>
-        </div>
-    </div>
+        <x-slot:footer>
+            <div class="flex justify-end gap-2" id="detailFooter" style="display:none">
+                <x-ui.button :href="route('customers.index')" variant="secondary">Kembali</x-ui.button>
+                <x-ui.button href="/customers/{{ $id }}/edit" variant="primary">Edit</x-ui.button>
+            </div>
+        </x-slot:footer>
+    </x-ui.card>
 </div>
 @endsection
 
